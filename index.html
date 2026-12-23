@@ -163,7 +163,7 @@
   const $ = id => document.getElementById(id);
   const YT = "https://www.youtube-nocookie.com";
   const vent = new URLSearchParams(location.search).has("rask") ? 2 : SEKUNDER_FOR_POPUP;
-  let frame, popupTimer, reserve, lytt, klokke;
+  let frame, popupTimer, reserve, lytt, klokke, kontakt = false;
 
   $("fra").textContent = FRA + ".";
 
@@ -188,9 +188,15 @@
   addEventListener("message", e => {
     if (!frame || e.origin !== YT || e.source !== frame.contentWindow) return;
     clearInterval(lytt);
+    if (!kontakt) {
+      // Spilleren svarer, så gi god tid til reklame eller et ekstra trykk på play.
+      kontakt = true;
+      clearTimeout(reserve);
+      reserve = setTimeout(visPopup, (vent + 75) * 1000);
+    }
     let d; try { d = JSON.parse(e.data); } catch { return; }
     const status = d.event === "onStateChange" ? d.info : d.info && d.info.playerState;
-    if (status === 1 && !popupTimer) popupTimer = setTimeout(visPopup, vent * 1000);
+    if (status === 1 && !popupTimer) { clearTimeout(reserve); popupTimer = setTimeout(visPopup, vent * 1000); }
   });
 
   function visPopup() {
