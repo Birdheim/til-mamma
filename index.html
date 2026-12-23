@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>En video til mamma</title>
+<meta name="robots" content="noindex, nofollow">
+<!-- Siden får ikke lov til å sende noe noe sted. Det eneste som lastes utenfra er YouTube-videoen. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src https://www.youtube-nocookie.com; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23d3202a'/></svg>">
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: #000; color: #fff; font: 18px/1.45 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; }
+  button, input { font: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid #1a5cff; outline-offset: 3px; }
+
+  /* 1. Start */
+  #start { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 8vw; background: #0f3d2e; }
+  #start h1 { margin: 0 0 .5em; font-size: clamp(2.6rem, 10vw, 6rem); line-height: 1; letter-spacing: -.03em; }
+  #start p { margin: 0 0 2em; font-size: clamp(1.15rem, 3vw, 1.5rem); max-width: 26em; }
+  .big { border: 0; background: #fff; color: #0f3d2e; font-weight: 700; font-size: 1.2rem; padding: .9em 1.4em; border-radius: 6px; }
+
+  /* 2. Video */
+  #video { position: fixed; inset: 0; background: #000; }
+  #video iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+  /* 3. Sketchy popup */
+  #popup { position: fixed; inset: 0; overflow-y: auto; padding: 14px; display: flex; background: rgba(0,0,0,.35); color: #000; }
+  .ad { position: relative; margin: auto; width: 100%; max-width: 520px; background: #ffee00; border: 6px ridge #ff2a2a; font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Comic Neue", cursive; animation: pop .18s steps(3); }
+  @keyframes pop { from { transform: scale(.3); } }
+  .bar { background: #0000c8; color: #fff; font: bold 14px/1.2 Verdana, Tahoma, sans-serif; padding: 9px 52px 9px 10px; }
+  #lukk { position: absolute; top: 0; right: 0; min-width: 44px; height: 35px; border: 3px outset #ddd; background: #c8c8c8; color: #000; font: bold 15px Verdana, sans-serif; padding: 0 8px; z-index: 2; }
+  #lukk.b { top: auto; right: auto; bottom: 0; left: 0; }
+  #lukk.c { right: auto; left: 0; top: 45%; }
+  #lukk.d { top: auto; bottom: 0; }
+  .ad h2 { margin: 0; padding: 14px 12px 8px; text-align: center; color: #e00000; font: 900 clamp(1.6rem, 7.5vw, 2.3rem)/1.05 Impact, "Arial Black", "Roboto Condensed", sans-serif; text-transform: uppercase; }
+  .blink { animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { color: #0000c8; } }
+  .ad .lead { margin: 0; padding: 0 16px 10px; text-align: center; font-weight: bold; line-height: 1.3; }
+  .clock { background: #000; color: #3f3; text-align: center; padding: 6px; font: bold 16px/1.3 "Courier New", monospace; }
+  form { padding: 12px 16px 48px; margin: 0; }
+  label, legend { display: block; font-weight: bold; margin: 12px 0 4px; padding: 0; line-height: 1.25; }
+  form input[type=text] { width: 100%; padding: 9px; border: 3px inset #bbb; background: #fff; color: #000; font: 17px Arial, sans-serif; border-radius: 0; }
+  form input[readonly] { background: #ddd; color: #333; font-style: italic; }
+  input[type=range] { width: 100%; height: 34px; accent-color: #e00000; margin: 0; }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  fieldset label, label.check { display: flex; gap: 10px; align-items: center; font-weight: normal; margin: 0; padding: 6px 0; }
+  input[type=radio], input[type=checkbox] { width: 22px; height: 22px; flex: none; accent-color: #e00000; margin: 0; }
+  #svar { margin: 2px 0 0; min-height: 1.4em; color: #c00000; font-weight: bold; }
+  #delta { width: 100%; margin-top: 12px; padding: 14px 8px; border: 6px outset #5f5; background: #00b400; color: #fff; font: 900 1.45rem/1.1 Impact, "Arial Black", sans-serif; text-transform: uppercase; text-shadow: 2px 2px #050; }
+  #delta:active { border-style: inset; }
+  #trekning { padding: 20px 18px 30px; text-align: center; font-weight: bold; }
+  #trekning p { min-height: 3em; margin: 0 0 12px; font-size: 1.15rem; }
+  .prog { height: 30px; border: 3px inset #bbb; background: #fff; }
+  .prog i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #0000c8 0 14px, #fff 14px 17px); }
+
+  /* 4. Gaven */
+  #gave { min-height: 100vh; min-height: 100svh; background: #0f3d2e; color: #fff; padding: 7vw 8vw; display: grid; gap: 5vw; align-content: center; align-items: center; }
+  #gave h1 { margin: 0 0 .5em; font-size: clamp(2.5rem, 8.5vw, 5.4rem); line-height: 1; letter-spacing: -.03em; outline: 0; }
+  #gave p { margin: 0 0 1em; font-size: clamp(1.15rem, 2.4vw, 1.5rem); max-width: 27em; }
+  #gave .small { font-size: 1rem; color: #c4d8cf; }
+  #gave svg { width: 100%; max-width: 420px; justify-self: center; display: block; }
+  .again { background: none; border: 0; padding: 10px 0; color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  @media (min-width: 900px) { #gave { grid-template-columns: 1.35fr 1fr; } }
+  @media (max-width: 899px) { #gave svg { max-width: 250px; justify-self: start; order: -1; } }
+  .hl { animation: tap .46s ease-in-out infinite alternate; }
+  .hr { animation: tap .46s ease-in-out -.46s infinite alternate; }
+  @keyframes tap { from { transform: translateY(-20px); } to { transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { .hl, .hr, .blink, .ad { animation: none; } }
+</style>
+</head>
+<body>
+
+<main id="start">
+  <h1>Hei, mamma!</h1>
+  <p>Vi har funnet en video du må se. Skru på lyden først.</p>
+  <button class="big" id="spill" type="button">Lyden er på</button>
+</main>
+
+<div id="video" hidden></div>
+
+<div id="popup" role="dialog" aria-modal="true" aria-labelledby="adtittel" hidden>
+  <div class="ad">
+    <div class="bar">VIKTIG MELDING (ikke virus)</div>
+    <button id="lukk" type="button" aria-label="Lukk">X</button>
+    <h2 id="adtittel" class="blink" tabindex="-1">Gratulerer!!! Du er plukket ut!</h2>
+    <div id="skjemadel">
+      <p class="lead">Skriv inn ALL personinformasjon for å være med i trekningen av en HELT SPESIELL gave!!</p>
+      <div class="clock">Tilbudet utløper om <span id="tid">02:00</span></div>
+      <form id="skjema" autocomplete="off">
+        <label for="navn">Fullt navn</label>
+        <input id="navn" type="text" required maxlength="80" autocomplete="off">
+        <label for="pnr">Personnummer</label>
+        <input id="pnr" type="text" readonly value="Trengs ikke, det har vi allerede">
+        <label for="sko">Skostørrelse (svært viktig)</label>
+        <input id="sko" type="text" required maxlength="10" inputmode="decimal" autocomplete="off">
+        <label for="nakke">Hvor stiv er du i nakken? <span id="nakketall">5</span> av 10</label>
+        <input id="nakke" type="range" min="1" max="10" value="5">
+        <fieldset>
+          <legend>Hvem er favorittbarnet ditt?</legend>
+          <label><input type="radio" name="barn" value="a" required> Den eldste</label>
+          <label><input type="radio" name="barn" value="b"> Den yngste</label>
+          <label><input type="radio" name="barn" value="c"> Jeg er like glad i alle</label>
+        </fieldset>
+        <p id="svar" role="status"></p>
+        <label class="check"><input id="godta" type="checkbox" required> Jeg godtar at en fremmed tar på hodet mitt</label>
+        <button id="delta" type="submit">Ja! Jeg vil vinne!</button>
+      </form>
+    </div>
+    <div id="trekning" hidden>
+      <p id="trekktekst" role="status"></p>
+      <div class="prog"><i id="fyll"></i></div>
+    </div>
+  </div>
+</div>
+
+<main id="gave" hidden>
+  <div>
+    <h1 id="gavetittel" tabindex="-1">Det var ikke svindel, mamma.</h1>
+    <p>Du har vunnet et gavekort på massasje hos Squeeze! Det kommer på mail 25. desember.</p>
+    <p id="nakkesvar"></p>
+    <p>God jul! Klem fra <span id="fra"></span></p>
+    <p class="small">Ingenting av det du skrev inn er lagret eller sendt noe sted. Ikke gjør dette på andre nettsider.</p>
+    <button class="again" id="igjen" type="button">Se alt en gang til</button>
+  </div>
+  <svg viewBox="0 0 400 400" role="img" aria-label="Et fornøyd hode som får hodemassasje av to hender">
+    <path d="M70 400c8-62 60-84 130-84s122 22 130 84z" fill="#d3202a"/>
+    <path d="M166 280h68v46c0 22-68 22-68 0z" fill="#e2a27e"/>
+    <path d="M96 196c-10-92 44-134 104-134s114 42 104 134c-2 40 6 84 14 108H82c8-24 16-68 14-108z" fill="#5a3422"/>
+    <ellipse cx="200" cy="212" rx="82" ry="98" fill="#f2bd9a"/>
+    <path d="M116 202c2-62 36-92 84-92s82 30 84 92c-34-10-62-30-80-58-18 30-48 50-88 58z" fill="#5a3422"/>
+    <g fill="none" stroke="#3b2015" stroke-width="6" stroke-linecap="round">
+      <path d="M146 216q15 14 30 0M224 216q15 14 30 0M168 256q32 32 64 0"/>
+    </g>
+    <circle cx="142" cy="244" r="12" fill="#e98f7c"/><circle cx="258" cy="244" r="12" fill="#e98f7c"/>
+    <g id="hand" class="hl">
+      <path d="M-20 -10L58 -10L112 52L82 84L-20 56z" fill="#fff"/>
+      <g stroke="#c98560" stroke-width="25" stroke-linecap="round" fill="none">
+        <path d="M100 66L128 118M112 60L148 104M122 54L168 92M124 46L184 76"/>
+      </g>
+      <path d="M84 70L112 40Q136 34 146 60L126 92Q100 98 84 70z" fill="#c98560"/>
+    </g>
+    <g transform="matrix(-1 0 0 1 400 0)"><g class="hr">
+      <path d="M-20 -10L58 -10L112 52L82 84L-20 56z" fill="#fff"/>
+      <g stroke="#c98560" stroke-width="25" stroke-linecap="round" fill="none">
+        <path d="M100 66L128 118M112 60L148 104M122 54L168 92M124 46L184 76"/>
+      </g>
+      <path d="M84 70L112 40Q136 34 146 60L126 92Q100 98 84 70z" fill="#c98560"/>
+    </g></g>
+  </svg>
+</main>
+
+<script>
+  // ---------- Ting dere kan endre ----------
+  const VIDEO = "RV-bU6Vuw_g";
+  const SEKUNDER_FOR_POPUP = 15;   // hvor lenge videoen spiller før popupen kommer
+  const FRA = "barna dine";        // f.eks. "Ola og Kari"
+  // -----------------------------------------
+
+  const $ = id => document.getElementById(id);
+  const YT = "https://www.youtube-nocookie.com";
+  const vent = new URLSearchParams(location.search).has("rask") ? 2 : SEKUNDER_FOR_POPUP;
+  let frame, popupTimer, reserve, lytt, klokke;
+
+  $("fra").textContent = FRA + ".";
+
+  const tilVideo = msg => frame && frame.contentWindow && frame.contentWindow.postMessage(JSON.stringify(msg), YT);
+  const kommando = (func, ...args) => tilVideo({ event: "command", func, args });
+
+  $("spill").onclick = () => {
+    $("start").hidden = true;
+    $("video").hidden = false;
+    frame = document.createElement("iframe");
+    frame.allow = "autoplay; encrypted-media; fullscreen";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.title = "Video av hodemassasje";
+    frame.src = `${YT}/embed/${VIDEO}?autoplay=1&playsinline=1&rel=0&fs=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    frame.onload = () => { lytt = setInterval(() => tilVideo({ event: "listening", id: 1 }), 300); };
+    $("video").append(frame);
+    // Hvis videoen aldri starter, skal gaven komme likevel.
+    reserve = setTimeout(visPopup, (vent + 20) * 1000);
+  };
+
+  // Nedtellingen starter først når videoen faktisk spiller.
+  addEventListener("message", e => {
+    if (!frame || e.origin !== YT || e.source !== frame.contentWindow) return;
+    clearInterval(lytt);
+    let d; try { d = JSON.parse(e.data); } catch { return; }
+    const status = d.event === "onStateChange" ? d.info : d.info && d.info.playerState;
+    if (status === 1 && !popupTimer) popupTimer = setTimeout(visPopup, vent * 1000);
+  });
+
+  function visPopup() {
+    if (!$("popup").hidden || !$("gave").hidden) return;
+    clearTimeout(popupTimer); clearTimeout(reserve);
+    kommando("setVolume", 35);
+    $("popup").hidden = false;
+    $("adtittel").focus({ preventScroll: true });
+    let s = 120;
+    klokke = setInterval(() => {
+      s--;
+      $("tid").textContent = s > 0 ? `0${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "litt til, ta den tiden du trenger";
+      if (s <= 0) clearInterval(klokke);
+    }, 1000);
+  }
+
+  // Lukkeknappen lukker ingenting.
+  const lukk = [["b", "Nei"], ["c", "Pent forsøk"], ["d", "Mamma, da"], ["", "Fyll ut!"]];
+  let forsok = 0;
+  $("lukk").onclick = () => {
+    const [plass, tekst] = lukk[forsok++ % lukk.length];
+    $("lukk").className = plass;
+    $("lukk").textContent = tekst;
+    $("lukk").setAttribute("aria-label", tekst);
+  };
+
+  $("nakke").oninput = e => { $("nakketall").textContent = e.target.value; };
+  document.querySelectorAll("[name=barn]").forEach(r => r.onchange = () => {
+    $("svar").textContent = { a: "Notert. Den yngste får beskjed.", b: "Notert. Den eldste får beskjed.", c: "Det er det alle sier." }[r.value];
+  });
+
+  $("skjema").onsubmit = e => {
+    e.preventDefault();
+    clearInterval(klokke);
+    const nakke = Number($("nakke").value);
+    $("skjemadel").hidden = true;
+    $("lukk").hidden = true;
+    $("trekning").hidden = false;
+    $("popup").scrollTop = 0;
+    const steg = ["Kontrollerer skostørrelsen …", "Trekker en vinner blant 1 deltaker …", "Vi har en vinner!!!"];
+    steg.forEach((t, i) => setTimeout(() => {
+      $("trekktekst").textContent = t;
+      $("fyll").style.width = [30, 75, 100][i] + "%";
+    }, i * 1900));
+    setTimeout(() => visGave(nakke), steg.length * 1900);
+  };
+
+  function visGave(nakke) {
+    frame && frame.remove(); frame = null;
+    $("skjema").reset();
+    $("video").hidden = $("popup").hidden = true;
+    $("nakkesvar").textContent = nakke >= 7 ? `Du ga nakken din ${nakke} av 10 på stivhet. Dette var på tide.`
+      : nakke >= 4 ? `Du ga nakken din ${nakke} av 10 på stivhet. Det skal de få gjort noe med.`
+      : `Du ga nakken din bare ${nakke} av 10 på stivhet. Du skal få massasje likevel.`;
+    $("gave").hidden = false;
+    scrollTo(0, 0);
+    $("gavetittel").focus({ preventScroll: true });
+  }
+
+  $("igjen").onclick = () => location.reload();
+</script>
+</body>
+</html>
