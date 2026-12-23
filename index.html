@@ -3,86 +3,186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>En video til mamma</title>
+<title>*** Mammas Nettside *** Velkommen!!</title>
 <meta name="robots" content="noindex, nofollow">
 <!-- Siden får ikke lov til å sende noe noe sted. Det eneste som lastes utenfra er YouTube-videoen. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src https://www.youtube-nocookie.com; form-action 'none'; base-uri 'none'">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23d3202a'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><circle cx='8' cy='8' r='7' fill='%23ff0' stroke='%23000'/><path d='M5 6h1M10 6h1M4 10l3 2h2l3-2' stroke='%23000' fill='none'/></svg>">
 <style>
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; min-height: 100%; }
-  body { background: #000; color: #fff; font: 18px/1.45 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; }
+  :root { --comic: "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Comic Neue", cursive; --fet: Impact, "HelveticaNeue-CondensedBlack", "Arial Black", "Roboto Condensed", sans-serif; }
+  body {
+    margin: 0; padding: 8px; color: #000; font: 17px/1.35 var(--comic); background-color: #7fe9ff;
+    /* bakgrunn: samme lille hode med hender på, om og om igjen */
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='74' height='74' shape-rendering='crispEdges' fill='none' stroke='%23000' stroke-width='2'><path d='M20 34l3-9 9-5 10 1 9 7 2 11-4 12-10 7-10-2-7-8z' fill='%23ffcc99'/><path d='M29 36h3M42 36h3M29 45l6 5 9-5'/><path d='M8 14l12 5 6 7M12 9l13 7 5 7M66 12l-13 6-6 8M61 7l-13 8-6 7' stroke='%23ff00ff'/></svg>");
+  }
   button, input { font: inherit; }
-  button { cursor: pointer; touch-action: manipulation; }
-  :focus-visible { outline: 3px solid #1a5cff; outline-offset: 3px; }
+  button { cursor: pointer; touch-action: manipulation; color: #000; }
+  :focus-visible { outline: 2px dotted #000; outline-offset: 2px; }
+  .side { max-width: 860px; margin: 0 auto; background: #fff; border: 7px ridge #ff00ff; }
+  .topp { background: #ffff00; border-bottom: 5px double #f00; text-align: center; }
+  .topp h1 { margin: 0; }
+  .topp svg { display: block; width: 100%; max-width: 620px; margin: 0 auto; }
+  .rull { overflow: hidden; background: #0000c8; color: #ff0; font: bold 16px var(--comic); padding: 4px 0; }
+  .rull div { display: flex; width: max-content; animation: rull 26s linear infinite; }
+  .rull span { white-space: pre; padding-left: 8px; }
+  @keyframes rull { to { transform: translateX(-50%); } }
+  .rad { display: flex; }
+  nav { width: 158px; flex: none; background: #c0ffc0; border-right: 4px groove #0a0; padding: 10px; }
+  nav b { display: block; text-decoration: underline; margin-bottom: 4px; }
+  nav button { display: block; background: none; border: 0; padding: 5px 0; color: #00e; text-decoration: underline; text-align: left; }
+  nav button:nth-of-type(3) { color: #551a8b; }
+  .teller { margin-top: 14px; font-size: 14px; }
+  .teller span { display: inline-block; background: #000; color: #f33; font: bold 20px "Courier New", monospace; letter-spacing: 3px; padding: 2px 4px 2px 7px; border: 3px inset #999; }
+  .innhold { flex: 1; min-width: 0; padding: 14px; text-align: center; }
+  .innhold h2 { margin: 0 0 6px; color: #f00; font-size: 1.5rem; line-height: 1.15; text-decoration: underline; }
+  .innhold p { margin: 0 0 12px; }
+  #boks { position: relative; aspect-ratio: 16/9; border: 6px outset #aaa; background: #000; }
+  #boks iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  #spill { width: 100%; height: 100%; border: 0; background: #000; color: #0f0; font: bold clamp(1.2rem, 5.6vw, 2.1rem)/1.2 var(--comic); padding: 6px; }
+  #spill u { color: #ff0; }
+  .hint { font-size: 14px; }
+  .arbeid { background: repeating-linear-gradient(-45deg, #000 0 16px, #fc0 16px 32px); padding: 9px; margin-top: 12px; }
+  .arbeid span { background: #fc0; padding: 2px 8px; font-weight: bold; display: inline-block; }
+  footer { background: #ddd; border-top: 4px ridge #fff; text-align: center; font: 13px/1.5 "Times New Roman", Times, serif; padding: 8px; }
 
-  /* 1. Start */
-  #start { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 8vw; background: #0f3d2e; }
-  #start h1 { margin: 0 0 .5em; font-size: clamp(2.6rem, 10vw, 6rem); line-height: 1; letter-spacing: -.03em; }
-  #start p { margin: 0 0 2em; font-size: clamp(1.15rem, 3vw, 1.5rem); max-width: 26em; }
-  .big { border: 0; background: #fff; color: #0f3d2e; font-weight: 700; font-size: 1.2rem; padding: .9em 1.4em; border-radius: 6px; }
-
-  /* 2. Video */
-  #video { position: fixed; inset: 0; background: #000; }
-  #video iframe { width: 100%; height: 100%; border: 0; display: block; }
-
-  /* 3. Sketchy popup */
-  #popup { position: fixed; inset: 0; overflow-y: auto; padding: 14px; display: flex; background: rgba(0,0,0,.35); color: #000; }
-  .ad { position: relative; margin: auto; width: 100%; max-width: 520px; background: #ffee00; border: 6px ridge #ff2a2a; font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Comic Neue", cursive; animation: pop .18s steps(3); }
-  @keyframes pop { from { transform: scale(.3); } }
-  .bar { background: #0000c8; color: #fff; font: bold 14px/1.2 Verdana, Tahoma, sans-serif; padding: 9px 52px 9px 10px; }
-  #lukk { position: absolute; top: 0; right: 0; min-width: 44px; height: 35px; border: 3px outset #ddd; background: #c8c8c8; color: #000; font: bold 15px Verdana, sans-serif; padding: 0 8px; z-index: 2; }
+  /* Vinduer */
+  .lag { position: fixed; inset: 0; overflow-y: auto; padding: 12px; display: flex; }
+  .vindu { background: #d4d0c8; border: 3px outset #fff; font: 15px/1.35 Tahoma, Verdana, sans-serif; box-shadow: 2px 2px 0 #000; }
+  .bar { background: #0000a0; color: #fff; font: bold 14px/1.2 Tahoma, Verdana, sans-serif; padding: 8px 48px 8px 8px; }
+  .vindu .tekst { display: flex; gap: 12px; align-items: center; padding: 16px 14px 8px; }
+  .vindu .tekst p { margin: 0; white-space: pre-line; }
+  .ikon { flex: none; width: 40px; height: 38px; }
+  .knapper { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 8px 12px 14px; }
+  .knapper button { min-width: 84px; min-height: 40px; padding: 4px 12px; background: #d4d0c8; border: 3px outset #fff; }
+  button:active { border-style: inset; }
+  .liten { position: fixed; z-index: 20; width: min(330px, 86vw); }
+  #v1 { top: 33%; left: 5%; z-index: 22; }
+  #v2 { top: 23%; right: 4%; z-index: 21; }
+  #melding { z-index: 40; background: transparent; }
+  #melding .vindu { margin: auto; width: min(340px, 100%); }
+  .ad { position: relative; margin: auto; width: 100%; max-width: 500px; background: #ffee00; border: 7px ridge #ff2a2a; font-family: var(--comic); }
+  #lukk { position: absolute; top: 0; right: 0; min-width: 44px; height: 34px; border: 3px outset #ddd; background: #c8c8c8; font: bold 15px Verdana, sans-serif; padding: 0 8px; z-index: 2; }
   #lukk.b { top: auto; right: auto; bottom: 0; left: 0; }
   #lukk.c { right: auto; left: 0; top: 45%; }
   #lukk.d { top: auto; bottom: 0; }
-  .ad h2 { margin: 0; padding: 14px 12px 8px; text-align: center; color: #e00000; font: 900 clamp(1.6rem, 7.5vw, 2.3rem)/1.05 Impact, "Arial Black", "Roboto Condensed", sans-serif; text-transform: uppercase; }
+  .ad h2 { margin: 0; padding: 12px 10px 8px; text-align: center; color: #e00000; font: 900 clamp(1.6rem, 7.5vw, 2.3rem)/1.05 var(--fet); text-transform: uppercase; outline: 0; }
   .blink { animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { color: #0000c8; } }
-  .ad .lead { margin: 0; padding: 0 16px 10px; text-align: center; font-weight: bold; line-height: 1.3; }
+  .lead { margin: 0; padding: 0 14px 10px; text-align: center; font-weight: bold; line-height: 1.3; }
   .clock { background: #000; color: #3f3; text-align: center; padding: 6px; font: bold 16px/1.3 "Courier New", monospace; }
-  form { padding: 12px 16px 48px; margin: 0; }
-  label, legend { display: block; font-weight: bold; margin: 12px 0 4px; padding: 0; line-height: 1.25; }
-  form input[type=text] { width: 100%; padding: 9px; border: 3px inset #bbb; background: #fff; color: #000; font: 17px Arial, sans-serif; border-radius: 0; }
-  form input[readonly] { background: #ddd; color: #333; font-style: italic; }
+  form { padding: 8px 16px 46px; margin: 0; }
+  label, legend { display: block; font-weight: bold; margin: 11px 0 4px; padding: 0; line-height: 1.25; }
+  form input[type=text] { width: 100%; padding: 8px; border: 3px inset #bbb; background: #fff; color: #000; font: 17px "Times New Roman", serif; border-radius: 0; }
+  form input[readonly] { background: #ddd; color: #333; }
   input[type=range] { width: 100%; height: 34px; accent-color: #e00000; margin: 0; }
   fieldset { border: 0; margin: 0; padding: 0; }
   fieldset label, label.check { display: flex; gap: 10px; align-items: center; font-weight: normal; margin: 0; padding: 6px 0; }
-  input[type=radio], input[type=checkbox] { width: 22px; height: 22px; flex: none; accent-color: #e00000; margin: 0; }
-  #svar { margin: 2px 0 0; min-height: 1.4em; color: #c00000; font-weight: bold; }
-  #delta { width: 100%; margin-top: 12px; padding: 14px 8px; border: 6px outset #5f5; background: #00b400; color: #fff; font: 900 1.45rem/1.1 Impact, "Arial Black", sans-serif; text-transform: uppercase; text-shadow: 2px 2px #050; }
-  #delta:active { border-style: inset; }
-  #trekning { padding: 20px 18px 30px; text-align: center; font-weight: bold; }
-  #trekning p { min-height: 3em; margin: 0 0 12px; font-size: 1.15rem; }
+  input[type=radio], input[type=checkbox] { width: 22px; height: 22px; flex: none; margin: 0; }
+  #svar { margin: 0; min-height: 1.4em; color: #c00000; font-weight: bold; }
+  #delta { width: 100%; margin-top: 10px; padding: 13px 8px; border: 6px outset #5f5; background: #00b400; color: #fff; font: 900 1.45rem/1.1 var(--fet); text-transform: uppercase; text-shadow: 2px 2px #050; }
+  #trekning { padding: 14px 18px 26px; text-align: center; font-weight: bold; }
+  #trekning p { min-height: 3em; margin: 0 0 10px; }
   .prog { height: 30px; border: 3px inset #bbb; background: #fff; }
   .prog i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #0000c8 0 14px, #fff 14px 17px); }
 
-  /* 4. Gaven */
-  #gave { min-height: 100vh; min-height: 100svh; background: #0f3d2e; color: #fff; padding: 7vw 8vw; display: grid; gap: 5vw; align-content: center; align-items: center; }
-  #gave h1 { margin: 0 0 .5em; font-size: clamp(2.5rem, 8.5vw, 5.4rem); line-height: 1; letter-spacing: -.03em; outline: 0; }
-  #gave p { margin: 0 0 1em; font-size: clamp(1.15rem, 2.4vw, 1.5rem); max-width: 27em; }
-  #gave .small { font-size: 1rem; color: #c4d8cf; }
-  #gave svg { width: 100%; max-width: 420px; justify-self: center; display: block; }
-  .again { background: none; border: 0; padding: 10px 0; color: #fff; text-decoration: underline; text-underline-offset: 4px; }
-  @media (min-width: 900px) { #gave { grid-template-columns: 1.35fr 1fr; } }
-  @media (max-width: 899px) { #gave svg { max-width: 250px; justify-self: start; order: -1; } }
-  .hl { animation: tap .46s ease-in-out infinite alternate; }
-  .hr { animation: tap .46s ease-in-out -.46s infinite alternate; }
-  @keyframes tap { from { transform: translateY(-20px); } to { transform: translateY(4px); } }
-  @media (prefers-reduced-motion: reduce) { .hl, .hr, .blink, .ad { animation: none; } }
+  /* Gaven */
+  #kort { display: block; width: 100%; max-width: 560px; margin: 0 auto 4px; border: 1px solid #000; background: #fff; }
+  .stor { font-size: 1.45rem; line-height: 1.2; font-weight: bold; }
+  .stor em { font-style: normal; background: #ff0; }
+  .gaveknapp { min-height: 40px; background: #d4d0c8; border: 3px outset #fff; padding: 4px 12px; margin: 3px; }
+  .sno { position: fixed; top: -40px; z-index: 5; color: #fff; text-shadow: 1px 1px #00f, -1px -1px #00f; font: bold 34px "Times New Roman", serif; pointer-events: none; animation: sno 9s linear infinite; }
+  @keyframes sno { to { transform: translate(40px, 110vh); } }
+
+  @media (max-width: 640px) {
+    .rad { display: block; }
+    nav { width: auto; border-right: 0; border-bottom: 4px groove #0a0; padding: 6px 10px; }
+    nav b { display: inline; margin-right: 8px; }
+    nav button { display: inline-block; padding: 7px 10px 7px 0; }
+    .teller { margin: 2px 0 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .blink, .rull div { animation: none; } .sno { display: none; } }
 </style>
 </head>
 <body>
 
-<main id="start">
-  <h1>Hei, mamma!</h1>
-  <p>Vi har funnet en video du må se. Skru på lyden først.</p>
-  <button class="big" id="spill" type="button">Lyden er på</button>
-</main>
+<div class="side">
+  <header class="topp">
+    <h1><svg viewBox="0 0 620 150" role="img" aria-labelledby="wa">
+      <title id="wa">Mammas Nettside</title>
+      <defs>
+        <linearGradient id="regn"><stop offset="0" stop-color="#f00"/><stop offset=".25" stop-color="#f90"/><stop offset=".45" stop-color="#0c0"/><stop offset=".7" stop-color="#06f"/><stop offset="1" stop-color="#c0f"/></linearGradient>
+        <path id="bue" d="M40 128Q310 48 580 128"/>
+      </defs>
+      <g font-size="76" style="font-family:var(--fet)" font-weight="900" aria-hidden="true">
+        <text fill="#888" transform="translate(6 7)"><textPath href="#bue" textLength="545" lengthAdjust="spacingAndGlyphs" id="t1">Mammas Nettside</textPath></text>
+        <text fill="url(#regn)" stroke="#000" stroke-width="1.5"><textPath href="#bue" textLength="545" lengthAdjust="spacingAndGlyphs" id="t2">Mammas Nettside</textPath></text>
+      </g>
+    </svg></h1>
+  </header>
+  <div class="rull"><div id="rull"></div></div>
+  <div class="rad">
+    <nav aria-label="Meny">
+      <b>MENY</b>
+      <button type="button" data-side="Hjem">Hjem</button>
+      <button type="button" data-side="Om mamma">Om mamma</button>
+      <button type="button" data-side="Bilder">Bilder</button>
+      <button type="button" data-side="Gjestebok">Gjestebok</button>
+      <button type="button" data-side="Kontakt">Kontakt</button>
+      <div class="teller">Du er besøkende nr: <span>000001</span></div>
+    </nav>
 
-<div id="video" hidden></div>
+    <main class="innhold" id="start">
+      <h2>Velkommen til din egen nettside!</h2>
+      <p>Her er en video vi fant til deg.</p>
+      <div id="boks"><button id="spill" type="button"><u>TRYKK HER</u><br>for å se video<br>(skru på lyd!!)</button></div>
+      <p class="hint">Video: internett</p>
+      <div class="arbeid"><span>UNDER ARBEID! Blir ferdig i 2004</span></div>
+    </main>
 
-<div id="popup" role="dialog" aria-modal="true" aria-labelledby="adtittel" hidden>
+    <main class="innhold" id="gave" hidden>
+      <h2 id="gavetittel" tabindex="-1" style="outline:0">Det var ikke svindel, mamma!!</h2>
+      <svg id="kort" viewBox="0 0 480 290" shape-rendering="crispEdges" role="img" aria-label="Gavekort tegnet i Paint: mamma får hodemassasje">
+        <!-- fyll som ikke helt treffer strekene -->
+        <path d="M61 291l7-52 24-22 45-5 33 12 21 30 3 37z" fill="#f00"/>
+        <g id="hals"><path d="M106 180h27v36h-27z" fill="#ffcc99"/><path d="M103 182l1 32M137 181l-1 31" stroke="#000" stroke-width="3"/></g>
+        <path d="M77 128l8-37 27-19 36 4 24 29 1 42-19 37-37 11-29-17z" fill="#ffcc99"/>
+        <g fill="none" stroke="#000" stroke-width="3">
+          <path d="M71 130l5-31 14-22 27-12 31 5 22 20 9 35-6 37-18 27-29 11-29-8-19-26-6-34"/>
+          <path d="M56 290l9-49 20-24 24-6M147 209l34 13 17 31 2 37"/>
+          <path d="M95 128l7-5 8 5M137 127l8-5 9 6M121 139l-5 13 9 1M98 169l12 11 19 3 19-9 6-8"/>
+        </g>
+        <path d="M73 142l-9 48M76 126l-18 62M77 112l-26 70M84 92l-20 34M92 82l-13 26M105 70l-14 28M118 66l-8 28M131 67l1 26M144 70l9 25M158 78l12 28M170 92l12 34M176 108l20 72M177 124l13 65M174 140l8 52" stroke="#840" stroke-width="6" fill="none"/>
+        <g fill="none" stroke="#00f" stroke-width="6">
+          <path d="M6 26l41 13 21 12M68 51l22 25M66 47l33 20M66 42l41 14M64 38l44 4M62 52l9 32"/>
+          <path d="M247 17l-45 21-20 12M183 50l-23 27M184 46l-34 22M184 41l-40 14M187 37l-43 4M189 51l-8 33"/>
+        </g>
+        <path d="M112 14l-5 19M128 9l0 21M145 15l6 17" stroke="#f0f" stroke-width="3"/>
+        <g style="font-family:var(--comic)" font-weight="bold">
+          <g font-size="43" fill="#f00"><text x="240" y="66">G</text><text x="272" y="61">A</text><text x="301" y="68">V</text><text x="328" y="63">E</text><text x="353" y="70">K</text><text x="380" y="63">O</text><text x="414" y="68">R</text><text x="442" y="60">T</text></g>
+          <text x="226" y="112" font-size="25" fill="#00f">Til: MAMMA</text>
+          <text x="226" y="150" font-size="25" fill="#090">1 stk massasje</text>
+          <!-- det ble trangt -->
+          <g fill="#f0f"><text x="226" y="207" font-size="25">hos</text><text x="282" y="210" font-size="52">S</text><text x="318" y="210" font-size="50">Q</text><text x="361" y="209" font-size="44">U</text><text x="394" y="208" font-size="37">E</text><text x="418" y="207" font-size="29">E</text><text x="438" y="206" font-size="23">Z</text><text x="455" y="205" font-size="19">E</text></g>
+          <text x="226" y="257" font-size="19">Gyldig: ja</text>
+        </g>
+        <path d="M226 270l14-5 11 6 16-8 9 7 18-4 11 5 22-7" stroke="#000" stroke-width="2" fill="none"/>
+        <path d="M400 236l12 26-28-15 32-3-23 21z" fill="#ff0" stroke="#000" stroke-width="2"/>
+      </svg>
+      <p class="hint">(dette er en tegning, Squeeze godtar den ikke)<span id="utennakke" hidden><br>Nakken er fjernet, som du ba om.</span></p>
+      <p class="stor">Du har fått et <em>ekte gavekort på massasje hos Squeeze!</em></p>
+      <p class="stor">Det kommer på mail 25. desember.</p>
+      <p id="nakkesvar"></p>
+      <p class="stor" style="color:#090">GOD JUL!!! Klem fra <span id="fra"></span></p>
+      <p><button class="gaveknapp" id="musikk" type="button">Skru av musikken</button><button class="gaveknapp" id="igjen" type="button">Se alt en gang til</button></p>
+      <p class="hint">Ingenting av det du skrev inn er lagret eller sendt noe sted. Ikke gjør dette på andre nettsider.</p>
+    </main>
+  </div>
+  <footer>© 2003 Barna dine. Sist oppdatert: rett før maten.<br>Siden virker best hvis du er mamma.</footer>
+</div>
+
+<div id="popup" class="lag" role="dialog" aria-modal="true" aria-labelledby="adtittel" hidden>
   <div class="ad">
     <div class="bar">VIKTIG MELDING (ikke virus)</div>
     <button id="lukk" type="button" aria-label="Lukk">X</button>
@@ -117,47 +217,40 @@
   </div>
 </div>
 
-<main id="gave" hidden>
-  <div>
-    <h1 id="gavetittel" tabindex="-1">Det var ikke svindel, mamma.</h1>
-    <p>Du har vunnet et gavekort på massasje hos Squeeze! Det kommer på mail 25. desember.</p>
-    <p id="nakkesvar"></p>
-    <p>God jul! Klem fra <span id="fra"></span></p>
-    <p class="small">Ingenting av det du skrev inn er lagret eller sendt noe sted. Ikke gjør dette på andre nettsider.</p>
-    <button class="again" id="igjen" type="button">Se alt en gang til</button>
+<div id="v2" class="vindu liten" role="alertdialog" aria-labelledby="v2t" hidden>
+  <div class="bar" id="v2t">Rask undersøkelse</div>
+  <div class="tekst"><p>Har du vondt i nakken?</p></div>
+  <div class="knapper"><button type="button">Ja</button><button type="button">Også ja</button></div>
+</div>
+<div id="v1" class="vindu liten" role="alertdialog" aria-labelledby="v1t" hidden>
+  <div class="bar" id="v1t">ADVARSEL!</div>
+  <div class="tekst">
+    <svg class="ikon" viewBox="0 0 40 38" shape-rendering="crispEdges" aria-hidden="true"><path d="M20 2L38 36H2z" fill="#ff0" stroke="#000" stroke-width="2"/><path d="M18 13h4v12h-4zM18 28h4v4h-4z"/></svg>
+    <p>Vi har funnet 1 stiv nakke på denne maskinen.</p>
   </div>
-  <svg viewBox="0 0 400 400" role="img" aria-label="Et fornøyd hode som får hodemassasje av to hender">
-    <path d="M70 400c8-62 60-84 130-84s122 22 130 84z" fill="#d3202a"/>
-    <path d="M166 280h68v46c0 22-68 22-68 0z" fill="#e2a27e"/>
-    <path d="M96 196c-10-92 44-134 104-134s114 42 104 134c-2 40 6 84 14 108H82c8-24 16-68 14-108z" fill="#5a3422"/>
-    <ellipse cx="200" cy="212" rx="82" ry="98" fill="#f2bd9a"/>
-    <path d="M116 202c2-62 36-92 84-92s82 30 84 92c-34-10-62-30-80-58-18 30-48 50-88 58z" fill="#5a3422"/>
-    <g fill="none" stroke="#3b2015" stroke-width="6" stroke-linecap="round">
-      <path d="M146 216q15 14 30 0M224 216q15 14 30 0M168 256q32 32 64 0"/>
-    </g>
-    <circle cx="142" cy="244" r="12" fill="#e98f7c"/><circle cx="258" cy="244" r="12" fill="#e98f7c"/>
-    <g id="hand" class="hl">
-      <path d="M-20 -10L58 -10L112 52L82 84L-20 56z" fill="#fff"/>
-      <g stroke="#c98560" stroke-width="25" stroke-linecap="round" fill="none">
-        <path d="M100 66L128 118M112 60L148 104M122 54L168 92M124 46L184 76"/>
-      </g>
-      <path d="M84 70L112 40Q136 34 146 60L126 92Q100 98 84 70z" fill="#c98560"/>
-    </g>
-    <g transform="matrix(-1 0 0 1 400 0)"><g class="hr">
-      <path d="M-20 -10L58 -10L112 52L82 84L-20 56z" fill="#fff"/>
-      <g stroke="#c98560" stroke-width="25" stroke-linecap="round" fill="none">
-        <path d="M100 66L128 118M112 60L148 104M122 54L168 92M124 46L184 76"/>
-      </g>
-      <path d="M84 70L112 40Q136 34 146 60L126 92Q100 98 84 70z" fill="#c98560"/>
-    </g></g>
-  </svg>
-</main>
+  <div class="knapper"><button type="button" id="fjern">Fjern nakken</button><button type="button">Behold nakken</button></div>
+</div>
+
+<div id="melding" class="lag" role="alertdialog" aria-labelledby="mt" aria-describedby="mx" hidden>
+  <div class="vindu">
+    <div class="bar" id="mt"></div>
+    <div class="tekst"><p id="mx"></p></div>
+    <div class="knapper"><button type="button" id="mok">OK</button></div>
+  </div>
+</div>
 
 <script>
   // ---------- Ting dere kan endre ----------
   const VIDEO = "RV-bU6Vuw_g";
-  const SEKUNDER_FOR_POPUP = 15;   // hvor lenge videoen spiller før popupen kommer
+  const SEKUNDER_FOR_POPUP = 15;   // hvor lenge videoen spiller før popupene kommer
   const FRA = "barna dine";        // f.eks. "Ola og Kari"
+  const MENY = {
+    "Hjem": "Du er allerede hjemme.",
+    "Om mamma": "Mamma er mammaen vår.\n\nMer informasjon kommer.",
+    "Bilder": "Bildene var for store.",
+    "Gjestebok": "1 innlegg:\n\n«Veldig fin side!»\nHilsen mamma\n\n(vi skrev det for deg)",
+    "Kontakt": "Bare rop."
+  };
   // -----------------------------------------
 
   const $ = id => document.getElementById(id);
@@ -165,21 +258,41 @@
   const vent = new URLSearchParams(location.search).has("rask") ? 2 : SEKUNDER_FOR_POPUP;
   let frame, popupTimer, reserve, lytt, klokke, kontakt = false;
 
-  $("fra").textContent = FRA + ".";
+  $("fra").textContent = FRA + "!";
+  // Rulleteksten ligger to ganger etter hverandre, så den aldri går tom.
+  function rull(tekst) {
+    $("rull").replaceChildren(...[0, 1].map(i => {
+      const s = document.createElement("span");
+      s.textContent = tekst; if (i) s.setAttribute("aria-hidden", "true");
+      return s;
+    }));
+  }
+  rull("*** HEI MAMMA!!! *** NYHET: vi har fått video på siden *** Husk å skru på lyden *** Denne siden er laget helt uten hjelp ***");
 
+  // ---- Menyen ----
+  let tilbake;
+  document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+    tilbake = b;
+    $("mt").textContent = b.dataset.side;
+    $("mx").textContent = MENY[b.dataset.side];
+    $("melding").hidden = false;
+    $("mok").focus();
+  });
+  $("mok").onclick = () => { $("melding").hidden = true; if (tilbake) tilbake.focus({ preventScroll: true }); };
+
+  // ---- Videoen ----
   const tilVideo = msg => frame && frame.contentWindow && frame.contentWindow.postMessage(JSON.stringify(msg), YT);
   const kommando = (func, ...args) => tilVideo({ event: "command", func, args });
 
   $("spill").onclick = () => {
-    $("start").hidden = true;
-    $("video").hidden = false;
+    $("spill").remove();
     frame = document.createElement("iframe");
     frame.allow = "autoplay; encrypted-media; fullscreen";
     frame.referrerPolicy = "strict-origin-when-cross-origin";
     frame.title = "Video av hodemassasje";
     frame.src = `${YT}/embed/${VIDEO}?autoplay=1&playsinline=1&rel=0&fs=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     frame.onload = () => { lytt = setInterval(() => tilVideo({ event: "listening", id: 1 }), 300); };
-    $("video").append(frame);
+    $("boks").append(frame);
     // Hvis videoen aldri starter, skal gaven komme likevel.
     reserve = setTimeout(visPopup, (vent + 20) * 1000);
   };
@@ -199,12 +312,16 @@
     if (status === 1 && !popupTimer) { clearTimeout(reserve); popupTimer = setTimeout(visPopup, vent * 1000); }
   });
 
+  // ---- Popupene ----
   function visPopup() {
     if (!$("popup").hidden || !$("gave").hidden) return;
     clearTimeout(popupTimer); clearTimeout(reserve);
     kommando("setVolume", 35);
+    $("melding").hidden = true;
     $("popup").hidden = false;
     $("adtittel").focus({ preventScroll: true });
+    setTimeout(() => { $("v2").hidden = false; }, 600);
+    setTimeout(() => { $("v1").hidden = false; $("v1").querySelector("button").focus({ preventScroll: true }); }, 1200);
     let s = 120;
     klokke = setInterval(() => {
       s--;
@@ -212,6 +329,10 @@
       if (s <= 0) clearInterval(klokke);
     }, 1000);
   }
+  for (const v of ["v1", "v2"]) $(v).querySelectorAll("button").forEach(b => b.onclick = () => {
+    $(v).hidden = true;
+    if (b.id === "fjern") { $("hals").style.display = "none"; $("utennakke").hidden = false; }
+  });
 
   // Lukkeknappen lukker ingenting.
   const lukk = [["b", "Nei"], ["c", "Pent forsøk"], ["d", "Mamma, da"], ["", "Fyll ut!"]];
@@ -231,31 +352,63 @@
   $("skjema").onsubmit = e => {
     e.preventDefault();
     clearInterval(klokke);
+    try { lyd = new (window.AudioContext || window.webkitAudioContext)(); lyd.resume(); } catch {}
     const nakke = Number($("nakke").value);
-    $("skjemadel").hidden = true;
-    $("lukk").hidden = true;
+    $("skjemadel").hidden = $("lukk").hidden = $("v1").hidden = $("v2").hidden = true;
     $("trekning").hidden = false;
     $("popup").scrollTop = 0;
-    const steg = ["Kontrollerer skostørrelsen …", "Trekker en vinner blant 1 deltaker …", "Vi har en vinner!!!"];
-    steg.forEach((t, i) => setTimeout(() => {
+    const steg = [[20, "Kontrollerer skostørrelsen …"], [55, "Trekker en vinner blant 1 deltaker …"], [99, "Laster ned gave.exe …"], [99, "Vent litt, vi finner den ikke …"], [100, "Der var den!!!"]];
+    steg.forEach(([pst, t], i) => setTimeout(() => {
       $("trekktekst").textContent = t;
-      $("fyll").style.width = [30, 75, 100][i] + "%";
-    }, i * 1900));
-    setTimeout(() => visGave(nakke), steg.length * 1900);
+      $("fyll").style.width = pst + "%";
+    }, i * 1700));
+    setTimeout(() => visGave(nakke), steg.length * 1700);
   };
 
+  // ---- Gaven ----
   function visGave(nakke) {
     frame && frame.remove(); frame = null;
     $("skjema").reset();
-    $("video").hidden = $("popup").hidden = true;
-    $("nakkesvar").textContent = nakke >= 7 ? `Du ga nakken din ${nakke} av 10 på stivhet. Dette var på tide.`
-      : nakke >= 4 ? `Du ga nakken din ${nakke} av 10 på stivhet. Det skal de få gjort noe med.`
-      : `Du ga nakken din bare ${nakke} av 10 på stivhet. Du skal få massasje likevel.`;
+    $("start").hidden = $("popup").hidden = true;
+    $("nakkesvar").textContent = `Du ga nakken din ${nakke} av 10 på stivhet. ` + (nakke >= 7 ? "Dette var på tide!" : nakke >= 4 ? "Det skal de få gjort noe med!" : "Du får massasje likevel!");
+    $("t1").textContent = $("t2").textContent = "DU VANT!!!!!";
+    $("wa").textContent = "Du vant!";
+    rull("*** GRATULERER MAMMA!!! *** Du vant over 0 andre deltakere *** GOD JUL!!! *** Massasje!!! *** Massasje!!! ***");
+    document.title = "*** DU VANT!!!! ***";
     $("gave").hidden = false;
+    for (let i = 0; i < 14; i++) {
+      const s = document.createElement("span");
+      s.className = "sno"; s.textContent = "*"; s.ariaHidden = "true";
+      s.style.left = (i * 7.1) + "%";
+      s.style.animationDelay = -((i * 3.7) % 9) + "s";
+      s.style.animationDuration = 7 + (i * 5) % 6 + "s";
+      document.body.append(s);
+    }
     scrollTo(0, 0);
     $("gavetittel").focus({ preventScroll: true });
+    spillMusikk();
   }
 
+  // Bjelleklang på tidenes billigste synth, med én feil tone og en liten tenkepause.
+  let lyd;
+  function spillMusikk() {
+    if (!lyd) { $("musikk").hidden = true; return; }
+    const E = 659, F = 698, G = 784, C = 523, D = 587, FEIL = 622;
+    const noter = [[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],[F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5],[G,1],[G,1],[F,1],[FEIL,1],[0,2.5],[D,1],[C,4]];
+    let t = lyd.currentTime + .2;
+    for (const [hz, slag] of noter) {
+      const lengde = slag * .27;
+      if (hz) {
+        const o = lyd.createOscillator(), g = lyd.createGain();
+        o.type = "square"; o.frequency.value = hz;
+        g.gain.setValueAtTime(.045, t); g.gain.setValueAtTime(0, t + lengde * .85);
+        o.connect(g).connect(lyd.destination); o.start(t); o.stop(t + lengde);
+      }
+      t += lengde;
+    }
+    setTimeout(() => { $("musikk").hidden = true; }, (t - lyd.currentTime) * 1000);
+  }
+  $("musikk").onclick = () => { lyd.close(); $("musikk").hidden = true; };
   $("igjen").onclick = () => location.reload();
 </script>
 </body>
