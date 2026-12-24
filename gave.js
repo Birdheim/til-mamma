@@ -2,7 +2,7 @@
 const VIDEO = "RV-bU6Vuw_g";
 const START_VED = 5;               // hvor i videoen den starter, i sekunder
 const SEKUNDER_FOR_VIRUS = 15;     // hvor lenge videoen spiller før viruset kommer
-const FRA = "barna dine";          // f.eks. "Ola og Kari"
+const FRA = "dine sønner";
 const POPUPER = [
   { tittel: "ADVARSEL", tekst: "1 stiv nakke funnet", knapper: ["Fjern nakken", "Behold"] },
   { tittel: "Nakke.exe", tekst: "Nakken din er utdatert", knapper: ["Oppdater"] },
