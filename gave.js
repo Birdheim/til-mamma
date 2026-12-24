@@ -13,6 +13,17 @@ const POPUPER = [
   { tittel: "Nakke.exe", tekst: "Nakken svarer ikke", knapper: ["Vent", "Vent mer"] },
   { tittel: "ADVARSEL", tekst: "Viruset har sett juletreet", knapper: ["OK"] }
 ];
+// Det viruset smitter, i rekkefølge, og det TV-en sier da.
+const SMITTE = [
+  ["tre", "Juletreet er smittet"],
+  ["lampe", "Lampa er smittet"],
+  ["tegning", "Tegningen også"],
+  ["bilde", "Familiebildet er smittet"],
+  ["rom", "Nå er hele stua skjev"]
+];
+// Det viruset sier mens det blir massert, fra start til slutt.
+const MASSASJE = ["Au! Ikke rør! Eller jo.", "Litt til venstre.", "Det andre venstre.", "Åååh, der ja.", "Dette skulle du også hatt."];
+const TAKK = "Takk, mamma. Jeg var bare stiv i nakken.";
 // -----------------------------------------
 
 const $ = id => document.getElementById(id);
@@ -26,8 +37,8 @@ $("fra").textContent = FRA + ".";
 // Hvis 3D ikke virker på maskinen, vises det samme uten rommet rundt.
 let stue = null;
 try {
-  const { lagStue } = await import("./stue.js");
-  stue = lagStue($("stue"), $("skjerm"));
+  const { lagStue } = await import("./stue.js?v=3");
+  stue = lagStue($("stue"), $("skjerm"), $("boble"));
 } catch (e) { console.warn("Ingen 3D:", e); document.body.classList.add("flat"); }
 if (stue) await stue.klar;
 
@@ -36,6 +47,8 @@ function tv(tittel, tekst, pst, ond) {
   if (stue) return stue.tv(tittel, tekst, pst, ond);
   $("skjerm").hidden = false; $("flattekst").hidden = false; $("flattekst").textContent = `${tittel} ${tekst}`;
 }
+
+function si(tekst) { $("boble").hidden = !tekst; $("boble").textContent = tekst || ""; }
 
 // ---- Videoen ----
 const tilVideo = msg => frame && frame.contentWindow && frame.contentWindow.postMessage(JSON.stringify(msg), YT);
@@ -77,7 +90,14 @@ async function virus() {
   await pause(1.4);
   if (stue) {
     stue.flytt("rom", 1.8);
-    await pause(.7);
+    await pause(1.3);
+    sprett(); await stue.virusInn(); knekk();
+    si("Au, nakken."); await pause(1.7); si();
+    for (const [i, [del, tekst]] of SMITTE.entries()) {
+      tv(tekst, "STIV_NAKKE.EXE sprer seg", Math.round((i + 1) / SMITTE.length * 100), true); stue.stivn(del); knekk();
+      await pause(1.15);
+    }
+    await pause(.5);
     stue.virusUt(POPUPER);
     POPUPER.forEach((_, i) => setTimeout(() => tone([[620 + i * 45, 0]], "square", .035, .09), i * 330));
     await pause(POPUPER.length * .33 + 1.5);
@@ -104,27 +124,69 @@ $("behold").onclick = e => {
 $("skjema").onsubmit = async e => {
   e.preventDefault();
   nakke = Number($("nakke").value);
+  const sko = $("sko").value.trim();
+  const steg = ["Kontrollerer skostørrelsen", `Størrelse ${sko}? Imponerende`, "Spør favorittbarnet om lov", "Leter etter knuter", "Fant 14 knuter og et kakesmuldr"];
   $("viruslag").hidden = true; $("skjema").reset();
   const antall = POPUPER.length;
-  tv("Fjerner viruset …", "Kontrollerer skostørrelsen", 5, true);
+  tv("Fjerner viruset …", steg[0], 5, true);
   await pause(1.2);
   for (let i = 1; i <= antall; i++) {
     stue && stue.fjernPopup();
     tone([[700 - i * 40, 0]], "triangle", .09, .1);
-    tv("Fjerner viruset …", i < antall / 2 ? "Kontrollerer skostørrelsen" : "Leter etter knuter", Math.round(i / antall * 99), true);
-    await pause(.42);
+    tv("Fjerner viruset …", steg[Math.min(steg.length - 1, Math.floor(i / antall * steg.length))], Math.round(i / antall * 99), true);
+    await pause(.75);
   }
   await pause(1);
-  tv("Stopp!", "Nakken må masseres på ordentlig", 99, true);
+  tv("Stopp!", "Viruset har stiv nakke og må masseres", 99, true);
   tone([[262, 0], [196, .25]], "square", .045, .22);
-  await pause(3);
-  stue && stue.stemning("gave");
-  tv("Men du vant trekningen!", "Pakken på gulvet er din", null, false);
+  await pause(2.8);
+  await masser();
+  stue && stue.tilPakken().then(knekk);
+  if (stue) { sprett(); stue.flytt("rom", 1.6); }
+  tv("Du vant trekningen!", "Pakken på gulvet er din", null, false);
   tone([[523, 0], [659, .13], [784, .26], [1047, .39]], "triangle", .12, .3);
   await pause(2.8);
   if (stue) { stue.flytt("pakke", 2); stue.rist(aapne); await pause(1.6); }
   if (!aapnet) { $("aapne").hidden = false; $("aapne").focus({ preventScroll: true }); }
 };
+
+// ---- Massasjen: gni med finger eller mus, eller trykk på knappen ----
+async function masser() {
+  let andel = 0, trinn = -1, sistTid = performance.now(), px = null, py = null, note = 0, ferdig;
+  const slutt = new Promise(r => { ferdig = r; });
+  const oek = d => {
+    andel = Math.min(1, andel + d);
+    $("gnipst").textContent = `${(99 + andel).toFixed(1).replace(".", ",")} % fjernet`;
+    stue && stue.masser(andel);
+    const n = Math.min(MASSASJE.length - 1, Math.floor(andel * MASSASJE.length)); if (n !== trinn) { trinn = n; si(MASSASJE[n]); }
+    while (andel * 20 > note) { tone([[196 * 2 ** ([0, 2, 4, 7, 9][note % 5] / 12 + Math.floor(note / 5) * .5), 0]], "sine", .09, .5); note++; }
+    if (andel >= 1) ferdig();
+  };
+  const flytter = e => {
+    const naa = performance.now();
+    if (px !== null) {
+      const dx = e.clientX - px, dy = e.clientY - py;
+      stue && stue.gni(dx, dy);
+      oek(Math.min(Math.hypot(dx, dy) / 4200, Math.min(.1, (naa - sistTid) / 1000) * .13));   // tar minst åtte sekunder
+    }
+    px = e.clientX; py = e.clientY; sistTid = naa;
+  };
+  const slipp = () => { px = null; };
+  if (stue) await stue.flytt("virus", 1.8);
+  if (matchMedia("(pointer: fine)").matches) $("gni").firstChild.textContent = "Gni på viruset med musa";
+  $("gni").hidden = false; oek(0); $("gni").focus({ preventScroll: true });
+  $("gni").onclick = () => { stue && stue.gni(andel * 20 % 2 < 1 ? 40 : -40, 20); oek(.08); };
+  addEventListener("pointermove", flytter); addEventListener("pointerup", slipp); addEventListener("pointercancel", slipp);
+  // Ingen skal bli sittende fast her: etter en stund går det sakte av seg selv.
+  const hjelp = setTimeout(() => { hjelper = setInterval(() => oek(.01), 250); }, 20000); let hjelper;
+  await slutt;
+  clearTimeout(hjelp); clearInterval(hjelper);
+  removeEventListener("pointermove", flytter); removeEventListener("pointerup", slipp); removeEventListener("pointercancel", slipp);
+  $("gni").hidden = true;
+  if (stue) { stue.stemning("gave"); stue.lue(); }
+  si(TAKK); tone([[523, 0], [659, .13], [784, .26]], "triangle", .1, .35);
+  await pause(3.4); si();
+}
 
 // ---- Gaven ----
 let aapnet = false;
@@ -149,6 +211,8 @@ function tone(noter, form, styrke, lengde) {
     o.connect(g).connect(lyd.destination); o.start(t); o.stop(t + lengde + .02);
   }
 }
+const sprett = () => tone([[330, 0], [440, .07], [587, .14], [784, .21]], "sine", .12, .12);
+const knekk = () => tone([[98, 0], [147, .03], [82, .07]], "square", .07, .06);
 function stoylyd() {
   if (!lyd) return;
   const b = lyd.createBuffer(1, lyd.sampleRate * 1.1, lyd.sampleRate), d = b.getChannelData(0);

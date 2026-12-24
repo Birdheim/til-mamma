@@ -5,7 +5,9 @@ const rolig = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mat = (color, ekstra = {}) => new T.MeshStandardMaterial({ color, roughness: .85, ...ekstra });
 const lys = (color, styrke = 1.6) => new T.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: styrke, roughness: .5 });
 
-export function lagStue(canvas, skjermEl) {
+const oransje = new T.Color(0xffa52e), rodt = new T.Color(0xff2414);
+
+export function lagStue(canvas, skjermEl, bobleEl) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
@@ -109,41 +111,58 @@ export function lagStue(canvas, skjermEl) {
 
   // ---- Barnetegning av mamma og de to barna ----
   const ramme = new T.Group(); scene.add(ramme);
-  const tegning = lerret(400, 320, (x, b, h) => {
+  const tegnFamilien = (x, b, h, k = 0) => {
     x.fillStyle = "#fffdf6"; x.fillRect(0, 0, b, h); x.lineWidth = 9; x.lineCap = "round";
     const fig = (c, px, py, s) => {
-      x.strokeStyle = c; x.beginPath(); x.arc(px, py, 26 * s, 0, 6.4); x.moveTo(px, py + 26 * s); x.lineTo(px + 2, py + 98 * s); x.lineTo(px - 22 * s, py + 146 * s); x.moveTo(px + 2, py + 98 * s); x.lineTo(px + 24 * s, py + 144 * s); x.moveTo(px - 46 * s, py + 72 * s); x.lineTo(px, py + 52 * s); x.lineTo(px + 46 * s, py + 74 * s); x.stroke();
-      x.fillStyle = c; [-9, 9].forEach(d => { x.beginPath(); x.arc(px + d * s, py - 4 * s, 3.5, 0, 7); x.fill(); }); x.lineWidth = 5; x.beginPath(); x.arc(px, py + 3 * s, 12 * s, .4, 2.7); x.stroke(); x.lineWidth = 9;
+      // hodet svinger rundt skuldrene når nakken blir stiv
+      const sy = py + 52 * s, vn = k * 1.25, hx = px + Math.sin(vn) * 52 * s, hy = sy - Math.cos(vn) * 52 * s;
+      x.strokeStyle = c; x.beginPath(); x.arc(hx, hy, 26 * s, 0, 6.4); x.moveTo(px + Math.sin(vn) * 26 * s, sy - Math.cos(vn) * 26 * s); x.lineTo(px, sy); x.lineTo(px + 2, py + 98 * s); x.lineTo(px - 22 * s, py + 146 * s); x.moveTo(px + 2, py + 98 * s); x.lineTo(px + 24 * s, py + 144 * s); x.moveTo(px - 46 * s, py + 72 * s); x.lineTo(px, py + 52 * s); x.lineTo(px + 46 * s, py + 74 * s); x.stroke();
+      x.save(); x.translate(hx, hy); x.rotate(vn);
+      x.fillStyle = c; [-9, 9].forEach(d => { x.beginPath(); x.arc(d * s, -4 * s, 3.5, 0, 7); x.fill(); }); x.lineWidth = 5; x.beginPath();
+      if (k > .5) x.arc(0, 17 * s, 10 * s, 3.6, 5.8); else x.arc(0, 3 * s, 12 * s, .4, 2.7);
+      x.stroke(); x.restore(); x.lineWidth = 9;
     };
     fig("#cf3b30", 200, 76, 1.15); fig("#2d6ea3", 92, 136, .9); fig("#3c7a4e", 310, 156, .76);
     x.strokeStyle = "#f0b429"; x.beginPath(); x.arc(28, 22, 34, 0, 1.7); x.stroke();
-  });
+  };
+  const tegning = lerret(400, 320, tegnFamilien);
   legg(rund(.66, .54, .05, .02, .012), mat(0xd79a3c, { roughness: .45 }), 0, 0, .03, ramme);
   legg(new T.PlaneGeometry(.54, .43), new T.MeshStandardMaterial({ map: tegning.t, roughness: 1 }), 0, 0, .06, ramme, false);
+
+  // ---- Familiebildet. Rammen henger i en spiker, så den kan bli skjev ----
+  const familie = new T.Group(); scene.add(familie);
+  const fotoMat = new T.MeshStandardMaterial({ color: 0xf0dcb8, roughness: 1 });
+  legg(rund(1.08, .84, .05, .02, .012), mat(0xf6eddc, { roughness: .6 }), 0, -.42, .03, familie);
+  legg(new T.PlaneGeometry(.96, .72), fotoMat, 0, -.42, .06, familie, false);
+  const foto = new T.TextureLoader().loadAsync("familien.jpg?v=1").then(b => {
+    b.colorSpace = T.SRGBColorSpace; b.anisotropy = 4; fotoMat.map = b; fotoMat.color.set(0xffffff); fotoMat.needsUpdate = true;
+  }).catch(() => { familie.visible = false; });
 
   // ---- Juletre ----
   const juletre = new T.Group(); scene.add(juletre);
   legg(new T.CylinderGeometry(.09, .11, .4, 12), morkt, 0, .2, 0, juletre);
   const gronn = mat(0x3f8258, { flatShading: true, roughness: 1 });
-  const kuler = [0xcf3b30, 0xffcf70, 0xf0dcb8], trelys = [];
+  const kuler = [0xcf3b30, 0xffcf70, 0xf0dcb8], trelys = [], ledd = [];   // etasjene henger sammen som en nakke
   [[.8, .85, .72], [.65, .75, 1.17], [.49, .65, 1.6], [.32, .52, 1.99]].forEach(([r, h, y], n) => {
-    const k = legg(new T.ConeGeometry(r, h, 11), gronn, 0, y, 0, juletre); k.rotation.y = n * .5;
+    const etg = new T.Group(), bunn = y - h / 2; etg.position.y = bunn - (n ? ledd[n - 1].bunn : 0); (n ? ledd[n - 1].etg : juletre).add(etg); ledd.push({ etg, bunn });
+    const k = legg(new T.ConeGeometry(r, h, 11), gronn, 0, h / 2, 0, etg); k.rotation.y = n * .5;
     const ant = 9 - n * 2;
     for (let i = 0; i < ant; i++) {
-      const v = i / ant * Math.PI * 2 + n * .7, f = .84, yy = y - h / 2 + h * (1 - f) + .02;
-      if (i % 2) legg(new T.SphereGeometry(.055, 16, 12), mat(kuler[(i + n) % 3], { roughness: .25, metalness: .2 }), Math.cos(v) * r * f, yy, Math.sin(v) * r * f, juletre);
-      else trelys.push(legg(new T.SphereGeometry(.026, 10, 8), lys(0xffb040, 2.4), Math.cos(v) * r * f, yy + .03, Math.sin(v) * r * f, juletre, false));
+      const v = i / ant * Math.PI * 2 + n * .7, f = .84, yy = h * (1 - f) + .02;
+      if (i % 2) legg(new T.SphereGeometry(.055, 16, 12), mat(kuler[(i + n) % 3], { roughness: .25, metalness: .2 }), Math.cos(v) * r * f, yy, Math.sin(v) * r * f, etg);
+      else trelys.push(legg(new T.SphereGeometry(.026, 10, 8), lys(0xffb040, 2.4), Math.cos(v) * r * f, yy + .03, Math.sin(v) * r * f, etg, false));
     }
   });
   { const s = new T.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .07 : .17, v = i * Math.PI / 5 + Math.PI / 2; s[i ? "lineTo" : "moveTo"](Math.cos(v) * r, Math.sin(v) * r); }
-    legg(new T.ExtrudeGeometry(s, { depth: .04, bevelSize: .01, bevelThickness: .01 }), lys(0xffb83d, .45), 0, 2.36, -.02, juletre); }
+    legg(new T.ExtrudeGeometry(s, { depth: .04, bevelSize: .01, bevelThickness: .01 }), lys(0xffb83d, .45), 0, 2.36 - ledd[3].bunn, -.02, ledd[3].etg); }
 
   // ---- Stålampe ----
   const stalampe = new T.Group(); scene.add(stalampe);
   legg(new T.CylinderGeometry(.18, .2, .04, 28), morkt, 0, .02, 0, stalampe);
   legg(new T.CylinderGeometry(.018, .018, 1.6, 10), morkt, 0, .82, 0, stalampe);
   const skjermMat = new T.MeshStandardMaterial({ color: 0xffdfa8, emissive: 0xffb95e, emissiveIntensity: .9, side: T.DoubleSide, roughness: 1 });
-  legg(new T.CylinderGeometry(.17, .29, .36, 32, 1, true), skjermMat, 0, 1.72, 0, stalampe, false);
+  const lampehode = new T.Group(); lampehode.position.y = 1.58; stalampe.add(lampehode);
+  legg(new T.CylinderGeometry(.17, .29, .36, 32, 1, true), skjermMat, 0, .14, 0, lampehode, false);
 
   // ---- Lyslenke ----
   const lenke = new T.Group(); scene.add(lenke); const parer = [];
@@ -168,6 +187,44 @@ export function lagStue(canvas, skjermEl) {
   const gnistGeo = new T.BufferGeometry(); gnistGeo.setAttribute("position", new T.BufferAttribute(gnistPos, 3));
   const gnister = new T.Points(gnistGeo, new T.PointsMaterial({ color: 0xffd98a, size: .035, transparent: true })); gnister.visible = false; gnister.frustumCulled = false; scene.add(gnister);
 
+  // ---- Viruset selv: en liten kar som egentlig bare er stiv i nakken ----
+  const kar = new T.Group(); kar.visible = false; scene.add(kar);
+  const slim = new T.MeshStandardMaterial({ color: 0x9ccc3a, emissive: 0x5fa81a, emissiveIntensity: .75, roughness: .5 });
+  const slimMork = new T.MeshStandardMaterial({ color: 0x5f8f2a, emissive: 0x3d6212, emissiveIntensity: .4, roughness: .6 });
+  const svart = mat(0x1c2412, { roughness: .4 }), oyehvit = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: .35, roughness: .3 });
+  [-1, 1].forEach(s => { const f = legg(new T.SphereGeometry(.07, 18, 12), slimMork, s * .075, .035, .03, kar); f.scale.set(1, .55, 1.35); });
+  legg(new T.SphereGeometry(.12, 24, 18), slim, 0, .14, 0, kar).scale.set(1, .95, .85);
+  const karNakke = new T.Group(); karNakke.position.y = .22; kar.add(karNakke);
+  legg(new T.CylinderGeometry(.045, .055, .12, 16), slim, 0, .03, 0, karNakke);
+  const karHode = new T.Group(); karHode.position.y = .24; karNakke.add(karHode);
+  legg(new T.SphereGeometry(.2, 36, 26), slim, 0, 0, 0, karHode);
+  for (let i = 0; i < 26; i++) {      // pigger jevnt fordelt, men ikke i ansiktet
+    const y = 1 - (i + .5) / 13, r = Math.sqrt(1 - y * y), v = i * 2.39996, d = new T.Vector3(Math.cos(v) * r, y, Math.sin(v) * r);
+    if (d.z > .55 || y < -.8) continue;
+    const p = new T.Group(); p.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d); karHode.add(p);
+    legg(new T.CylinderGeometry(.011, .018, .08, 8), slimMork, 0, .225, 0, p); legg(new T.SphereGeometry(.028, 12, 10), slimMork, 0, .27, 0, p);
+  }
+  const apneOyne = new T.Group(), lukkedeOyne = new T.Group(); karHode.add(apneOyne, lukkedeOyne); lukkedeOyne.visible = false;
+  const bryn = [-1, 1].map(s => {
+    legg(new T.SphereGeometry(.052, 20, 14), oyehvit, s * .072, .035, .162, apneOyne, false); legg(new T.SphereGeometry(.024, 14, 10), svart, s * .066, .032, .202, apneOyne, false);
+    const l = legg(new T.TorusGeometry(.036, .008, 8, 18, Math.PI), svart, s * .072, .025, .19, lukkedeOyne, false); l.rotation.x = -.15;
+    return legg(boks(.085, .017, .02), svart, s * .072, .105, .178, karHode, false);
+  });
+  const munn = new T.Group(); munn.position.set(0, -.075, .183); karHode.add(munn);
+  { const m = legg(new T.TorusGeometry(.045, .009, 8, 20, Math.PI), svart, 0, 0, 0, munn, false); m.rotation.z = Math.PI; m.position.y = .02; }
+  const lue = new T.Group(); lue.position.set(.03, .15, 0); lue.rotation.z = -.22; lue.visible = false; karHode.add(lue);
+  legg(new T.ConeGeometry(.135, .27, 24), mat(0xcf3b30, { roughness: 1 }), 0, .15, 0, lue);
+  legg(new T.TorusGeometry(.128, .034, 12, 28), mat(0xfff6e6, { roughness: 1 }), 0, .03, 0, lue).rotation.x = Math.PI / 2;
+  legg(new T.SphereGeometry(.045, 14, 10), mat(0xfff6e6, { roughness: 1 }), 0, .3, 0, lue);
+  const KAR_TV = new T.Vector3(-.5, 1.92, .56), KAR_GOLV = new T.Vector3(-.54, .03, 1.66);
+  let hopp = null, glad = 0;
+  function hoppTil(til, sek, hoyde, st0 = 1) {
+    kar.visible = true; hopp = { fra: kar.position.clone(), til, t0: performance.now(), sek: rolig ? .001 : sek, hoyde, st0 };
+    return new Promise(r => setTimeout(r, sek * 1000));
+  }
+  // Hvor stive ting er, fra 0 til 1.
+  const stiv = { tre: 0, lampe: 0, tegning: 0, bilde: 0, rom: 0, kar: 1 }, stivMal = { ...stiv }; let tegnet = 0, lindring = 0, gniX = 0, gniFart = 0;
+
   // ---- Lys ----
   const himmel = new T.HemisphereLight(0xfff0da, 0x6b4a36, 1); scene.add(himmel);
   const sol = new T.SpotLight(0xffe0b0, 60, 0, .75, .7, 2); sol.position.set(-2.4, 5, 5.2); sol.target.position.set(.2, .7, .8);
@@ -183,7 +240,8 @@ export function lagStue(canvas, skjermEl) {
   const avstand = (b, h) => { const t = Math.tan(kamera.fov * Math.PI / 360); return Math.max(h / 2 / t, b / 2 / t / kamera.aspect); };
   function regnUt(navn, ut) {
     if (navn === "tv") { const d = avstand(staaende ? 1.98 : 2.0, 1.42); ut.m.set(0, S.y - (staaende ? .02 : .04), S.z); ut.p.set(0, ut.m.y, S.z + d); }
-    else if (navn === "pakke") { const d = avstand(1.25, 1.5); ut.m.set(0, .42, 2.05); ut.p.set(.1, .42 + d * .42, 2.05 + d * .92); }
+    else if (navn === "virus") { const d = avstand(1.25, 1.5); ut.m.set(KAR_TV.x, 2.3, KAR_TV.z); ut.p.set(KAR_TV.x + .08, 2.3, KAR_TV.z + d); }
+    else if (navn === "pakke") { const d = avstand(1.5, 1.6); ut.m.set(-.08, .42, 2.05); ut.p.set(.1, .42 + d * .42, 2.05 + d * .92); }
     else { const d = avstand(staaende ? 2.75 : 4.9, 3.3); ut.m.set(0, staaende ? 1.35 : 1.16, .6); ut.p.set(staaende ? .25 : .4, 1.7, .6 + d); }
   }
   let fra = null, tid0 = 0, varighet = 1.6;
@@ -197,13 +255,14 @@ export function lagStue(canvas, skjermEl) {
     staaende = innerWidth / innerHeight < .9;
     kamera.aspect = innerWidth / innerHeight; kamera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight, false);
-    vindu.position.set(staaende ? -.52 : -2.0, staaende ? 2.92 : 1.95, 0); vindu.scale.setScalar(staaende ? .95 : .92);
-    ramme.position.set(staaende ? .62 : 0, staaende ? 2.62 : 2.32, 0); ramme.scale.setScalar(staaende ? 1 : .82);
+    familie.position.set(staaende ? .7 : .24, staaende ? 3.74 : 2.76, 0); familie.scale.setScalar(staaende ? .96 : .84);
+    vindu.position.set(staaende ? -.52 : -2.15, staaende ? 2.92 : 1.95, 0); vindu.scale.setScalar(staaende ? .95 : .92);
+    ramme.position.set(staaende ? .66 : -1.12, staaende ? 2.58 : 2.36, 0); ramme.scale.setScalar(staaende ? 1 : .82);
     juletre.position.set(staaende ? 1.32 : 1.95, 0, staaende ? .45 : .7);
     stalampe.position.set(staaende ? -1.42 : -1.78, 0, staaende ? .6 : 1.0);
     lampelys.position.set(stalampe.position.x, 1.75, stalampe.position.z + .1);
     treglod.position.set(juletre.position.x - .5, 1.2, juletre.position.z + 1);
-    lenke.position.y = staaende ? 3.95 : 2.85;
+    lenke.position.y = staaende ? 4.1 : 3.0;
     renderer.shadowMap.needsUpdate = true;
     regnUt(utsnitt.navn, mal); if (!fra) { na.p.copy(mal.p); na.m.copy(mal.m); }
   }
@@ -219,6 +278,14 @@ export function lagStue(canvas, skjermEl) {
     const n = dx1 * dy2 - dx2 * dy1, g = (dx3 * dy2 - dx2 * dy3) / n, h = (dx1 * dy3 - dx3 * dy1) / n, B = 640, H = 360;
     const m = [(b[0] - a[0] + g * b[0]) / B, (b[1] - a[1] + g * b[1]) / B, 0, g / B, (d[0] - a[0] + h * d[0]) / H, (d[1] - a[1] + h * d[1]) / H, 0, h / H, 0, 0, 1, 0, a[0], a[1], 0, 1];
     skjermEl.style.transform = `matrix3d(${m.map(t => t.toFixed(7)).join()})`;
+  }
+
+  // Snakkeboblen følger hodet til viruset, men holder seg inne på skjermen.
+  function festBoble() {
+    if (bobleEl.hidden) return;
+    v.set(0, lue.visible ? .46 : .3, 0); karHode.localToWorld(v); v.y += .1; v.project(kamera);
+    const b = bobleEl.offsetWidth / 2 + 10, x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight, bx = Math.max(b, Math.min(innerWidth - b, x));
+    bobleEl.style.left = `${bx}px`; bobleEl.style.top = `${Math.max(bobleEl.offsetHeight + 16, y)}px`; bobleEl.style.setProperty("--spiss", `${x - bx}px`);
   }
 
   // ---- TV-bildet når viruset har tatt over ----
@@ -268,7 +335,7 @@ export function lagStue(canvas, skjermEl) {
     regnUt("rom", sn); kam.position.copy(sn.p); kam.lookAt(sn.m); kam.updateMatrixWorld(true);
     const hele = sn.p.distanceTo(sn.m);
     const plass = staaende
-      ? [[-.36, .74], [.4, .5], [-.42, .3], [.34, .04], [-.3, -.2], [.4, -.44], [-.38, -.64], [.24, -.84]]
+      ? [[-.36, .76], [.4, .58], [.42, .28], [.36, -.02], [-.38, -.16], [.4, -.4], [-.38, -.62], [.24, -.84]]
       : [[-.68, .6], [.62, .66], [-.34, .12], [.7, .06], [-.74, -.2], [.3, -.42], [-.36, -.66], [.74, -.66]];
     tekster.forEach((t, i) => setTimeout(() => {
       const o = lagPopup(t), d = hele * (.5 + (i * 37 % 10) / 55), [nx, ny] = plass[i % plass.length];
@@ -283,7 +350,7 @@ export function lagStue(canvas, skjermEl) {
   const stemninger = {
     kos:   { himmel: 1.0, sol: 60, lampe: 5, tre: 2.4, tv: 0,   alarm: 0,  par: 1.8 },
     film:  { himmel: .42, sol: 16, lampe: 3.6, tre: 2.2, tv: 5, alarm: 0,  par: 1.5 },
-    virus: { himmel: .22, sol: 5,  lampe: 0, tre: .2, tv: 2,    alarm: 26, par: .15 },
+    virus: { himmel: .3, sol: 7,  lampe: .6, tre: .5, tv: 2,    alarm: 24, par: 1.6 },
     gave:  { himmel: .9,  sol: 52, lampe: 6, tre: 3, tv: .5,    alarm: 0,  par: 2.2 }
   };
   let stem = "kos"; const niva = { ...stemninger.kos };
@@ -294,21 +361,49 @@ export function lagStue(canvas, skjermEl) {
     renderer.setAnimationLoop(naa => {
       const ekte = naa - sist, dt = Math.min(.05, ekte / 1000); sist = naa;
       if (ekte < 400 && ++bilder > 20) { treg = treg * .95 + ekte * .05; if (treg > 26 && opplosning > 1) { opplosning = Math.max(1, opplosning - .35); renderer.setPixelRatio(opplosning); treg = 0; bilder = -20; } } const t = naa / 1000;
-      for (const k in niva) niva[k] += (stemninger[stem][k] - niva[k]) * (1 - Math.exp(-dt * 3.2));
+      for (const k in niva) niva[k] += (stemninger[stem][k] + (stem === "virus" ? (stemninger.kos[k] - stemninger.virus[k]) * lindring : 0) - niva[k]) * (1 - Math.exp(-dt * 3.2));
       const puls = stem === "virus" && !rolig ? .62 + .38 * Math.sin(t * 5) : 1;
       himmel.intensity = niva.himmel; sol.intensity = niva.sol; lampelys.intensity = niva.lampe; treglod.intensity = niva.tre; alarm.intensity = niva.alarm * puls;
       tvlys.intensity = niva.tv * (stem === "film" && !rolig ? .8 + .2 * Math.sin(t * 2.3) * Math.sin(t * 3.7) : 1); tvlys.color.setHex(stem === "virus" ? 0xff3b2a : 0xa9d4ff);
       skjermMat.emissiveIntensity = niva.lampe * .18;
-      parer.forEach((p, i) => p.material.emissiveIntensity = niva.par * .6 * (rolig ? 1 : .82 + .18 * Math.sin(t * 1.7 + i * 1.9)));
+      const rod = stem === "virus" ? 1 - lindring : 0;
+      parer.forEach((p, i) => {
+        p.material.emissive.copy(oransje).lerp(rodt, rod); p.material.color.copy(p.material.emissive);
+        p.material.emissiveIntensity = niva.par * .6 * (rolig ? 1 : rod > .5 ? .55 + .45 * Math.sin(t * 5 - i * .55) : .82 + .18 * Math.sin(t * 1.7 + i * 1.9));
+      });
+
+      // stive nakker: tre, lampe, tegning, rommet og viruset selv
+      let rorer = false;
+      for (const k in stiv) { const d = stivMal[k] - stiv[k]; if (Math.abs(d) > .001) { stiv[k] += d * (rolig ? 1 : 1 - Math.exp(-dt * 9)); rorer = true; } }
+      ledd.forEach((l, n) => { l.etg.rotation.z = n ? stiv.tre * .25 : 0; });
+      lampehode.rotation.z = -stiv.lampe * .95;
+      familie.rotation.z = -stiv.bilde * .24;
+      const trinn = Math.round(stiv.tegning * 12) / 12; if (trinn !== tegnet) { tegnet = trinn; tegnFamilien(tegning.x, 400, 320, trinn); tegning.t.needsUpdate = true; }
+      if (kar.visible) {
+        gniX *= Math.exp(-dt * 5); gniFart *= Math.exp(-dt * 3);
+        karNakke.rotation.z = -stiv.kar * .72 + gniX * .3; karNakke.rotation.y = gniX * .5;
+        const p = rolig ? 0 : Math.sin(t * 2.2) * .015, q = Math.min(.09, gniFart * .09);
+        karHode.scale.set(1 + q - p, 1 - q + p, 1 + q);
+        const nyter = 1 - stiv.kar, sove = (gniFart > .25 && nyter > .3) || (glad > 0 && !hopp && Math.sin(t * .9) > .75);
+        apneOyne.visible = !sove; lukkedeOyne.visible = sove;
+        bryn.forEach((b, i) => { b.rotation.z = (i ? 1 : -1) * (.42 - nyter * .75); b.position.y = .1 + nyter * .018; });
+        const smil = -1 + 2 * nyter; munn.scale.y = Math.abs(smil) < .15 ? .15 : smil;
+        if (hopp) {
+          const s = Math.min(1, (naa - hopp.t0) / 1000 / hopp.sek); kar.position.lerpVectors(hopp.fra, hopp.til, s); kar.position.y += Math.sin(s * Math.PI) * hopp.hoyde;
+          kar.scale.setScalar(.88 * (hopp.st0 + (1 - hopp.st0) * Math.min(1, s * 1.6))); if (s >= 1) hopp = null; rorer = true;
+        } else if (glad > 1 && !rolig) { kar.position.y = KAR_GOLV.y + Math.abs(Math.sin(t * 5)) * .1; rorer = true; }
+        if (gniFart > .02) rorer = true;
+      }
+      if (rorer) renderer.shadowMap.needsUpdate = true;
       trelys.forEach((p, i) => p.material.emissiveIntensity = niva.tre * .45 * (rolig ? 1 : .8 + .3 * Math.sin(t * 1.4 + i * 2.3)));
 
-      for (let i = 0; i < flak.length; i += 3) { flak[i + 1] -= dt * (.07 + (i % 7) * .012); flak[i] += Math.sin(t + i) * dt * .012; if (flak[i + 1] < -.5) flak[i + 1] = .5; }
+      for (let i = 0; i < flak.length; i += 3) { flak[i + 1] -= dt * (1 - stiv.rom) * (.07 + (i % 7) * .012); flak[i] += Math.sin(t + i) * dt * .012; if (flak[i + 1] < -.5) flak[i + 1] = .5; }
       snoGeo.attributes.position.needsUpdate = true;
 
       if (fra) { const e = ease(Math.min(1, (naa - tid0) / 1000 / varighet)); na.p.lerpVectors(fra.p, mal.p, e); na.m.lerpVectors(fra.m, mal.m, e); if (e >= 1 && naa - tid0 > varighet * 1000) na.p.copy(mal.p), na.m.copy(mal.m); }
       kamera.position.copy(na.p);
       if (!rolig && utsnitt.navn !== "tv") { kamera.position.x += Math.sin(t * .35) * .07; kamera.position.y += Math.sin(t * .27) * .03; }
-      kamera.lookAt(na.m); kamera.updateMatrixWorld();
+      kamera.lookAt(na.m); kamera.rotateZ(stiv.rom * .11); kamera.updateMatrixWorld();
 
       for (let i = popuper.length - 1; i >= 0; i--) {
         const p = popuper[i], o = p.o;
@@ -332,8 +427,8 @@ export function lagStue(canvas, skjermEl) {
         for (let i = 0; i < 70; i++) { gnistPos[i * 3] += gnistFart[i][0] * dt; gnistPos[i * 3 + 1] += gnistFart[i][1] * dt; gnistPos[i * 3 + 2] += gnistFart[i][2] * dt; gnistFart[i][1] -= dt * .9; }
         gnistGeo.attributes.position.needsUpdate = true;
       }
-      tegnTv(t); renderer.render(scene, kamera); festSkjerm();
-      if (forste) { forste = false; ferdig(); }
+      tegnTv(t); renderer.render(scene, kamera); festSkjerm(); festBoble();
+      if (forste) { forste = false; foto.then(ferdig); }
     });
   });
 
@@ -348,12 +443,19 @@ export function lagStue(canvas, skjermEl) {
   return {
     klar, flytt, virusUt, fjernPopup,
     stemning: s => { stem = s; },
+    stivn: del => { stivMal[del] = 1; },
+    virusInn: () => { kar.position.set(0, S.y - .25, S.z + .1); return hoppTil(KAR_TV, 1, .55, .1); },
+    // Massasjen retter opp nakken til viruset, og alt det har smittet.
+    masser: andel => { lindring = andel; for (const k in stivMal) stivMal[k] = 1 - andel; },
+    gni: (dx, dy) => { gniX = Math.max(-1, Math.min(1, gniX + dx * .012)); gniFart = Math.min(1, gniFart + (Math.abs(dx) + Math.abs(dy)) * .012); },
+    lue: () => { lue.visible = true; glad = 1; },
+    tilPakken: () => hoppTil(KAR_GOLV, 1.1, .5),
     lampe: paa => { lampe.material.emissive.setHex(paa ? 0xff5a3c : 0x55201a); lampe.material.emissiveIntensity = paa ? 2.5 : .4; },
     stoy: () => { tvModus = "stoy"; },
     tv: (tittel, tekst, pst, ond) => { tvModus = ond ? "virus" : "god"; tvData = { tittel, tekst, pst }; tvNy = true; },
     rist: f => { risting = f ? 1 : 0; vedPakke = f || null; canvas.style.cursor = f ? "pointer" : ""; },
     aapne: () => {
-      risting = 0; vedPakke = null; aapnet = performance.now(); canvas.style.cursor = "";
+      risting = 0; vedPakke = null; aapnet = performance.now(); glad = 2; canvas.style.cursor = "";
       for (let i = 0; i < 70; i++) { gnistPos.set([Math.random() * .3 - .15, .45, 2.05 + Math.random() * .3 - .15], i * 3); gnistFart.push([Math.random() * .9 - .45, .7 + Math.random() * 1.2, Math.random() * .9 - .45]); }
     }
   };

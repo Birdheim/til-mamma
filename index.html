@@ -6,7 +6,7 @@
 <title>Til mamma</title>
 <meta name="robots" content="noindex, nofollow">
 <!-- Siden får ikke lov til å sende noe noe sted. Det eneste som lastes utenfra er YouTube-videoen. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src https://www.youtube-nocookie.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 12h26v18H3z' fill='%23cf3b30'/><path d='M13 12h6v18h-6zM3 12h26v-1H3zM16 11C8 0 2 9 16 11 30 9 24 0 16 11' fill='%23ffe3b0'/></svg>">
 <link rel="modulepreload" href="three/three.module.js">
 <style>
@@ -28,6 +28,13 @@
   .paaskjerm p { margin: 0; }
   .paaskjerm button { border: 0; border-radius: 99px; background: #ffcf70; color: #33211a; font-weight: 700; font-size: 34px; padding: 18px 40px; margin-top: 10px; }
   .flat #skjerm { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(min(1, calc(94vw / 640px))); }
+
+  /* Viruset snakker, og må masseres */
+  #stue { touch-action: none; }
+  #boble { position: fixed; z-index: 5; transform: translate(-50%, -100%); width: max-content; max-width: min(300px, 86vw); background: #fff; border-radius: 18px; padding: 10px 18px; font-size: 1.2rem; font-weight: 700; line-height: 1.25; text-align: center; pointer-events: none; }
+  #boble::after { content: ""; position: absolute; left: calc(50% + clamp(-110px, var(--spiss, 0px), 110px)); bottom: -11px; margin-left: -10px; border: solid transparent; border-width: 12px 10px 0; border-top-color: #fff; }
+  #gni { position: fixed; z-index: 4; left: 50%; bottom: max(28px, 5vh); transform: translateX(-50%); width: min(360px, 90vw); border: 0; border-radius: 22px; background: #ffcf70; padding: 14px 20px 16px; font-weight: 700; font-size: 1.2rem; line-height: 1.25; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #gni small { display: block; font-size: 1rem; font-weight: 400; margin-top: 4px; font-variant-numeric: tabular-nums; }
 
   #aapne { position: fixed; z-index: 4; left: 50%; bottom: max(28px, 5vh); transform: translateX(-50%); border: 0; border-radius: 99px; background: #ffcf70; font-weight: 700; font-size: 1.2rem; padding: .75em 1.5em; }
 
@@ -82,6 +89,8 @@
   <div class="paaskjerm" id="flattekst" hidden></div>
 </main>
 
+<div id="boble" role="status" hidden></div>
+<button id="gni" type="button" hidden>Gni på viruset med fingeren<small id="gnipst"></small></button>
 <button id="aapne" type="button" hidden>Åpne pakken</button>
 
 <div class="lag" id="viruslag" role="dialog" aria-modal="true" aria-labelledby="virustittel" hidden>
@@ -124,6 +133,6 @@
   </div>
 </div>
 
-<script type="module" src="gave.js?v=2"></script>
+<script type="module" src="gave.js?v=3"></script>
 </body>
 </html>
